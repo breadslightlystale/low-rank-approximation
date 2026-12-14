@@ -1,0 +1,479 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=25mm,top=24mm,bottom=25mm,headheight=15pt]{geometry}
+\usepackage{xcolor,fancyhdr,microtype}
+\definecolor{ink}{HTML}{152F41}
+\definecolor{accent}{HTML}{006F71}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent]{hyperref}
+\hypersetup{pdfauthor={Independent AI research experiment},pdfsubject={CC0 1.0 Universal},pdftitle={Matrix multiplication inside relative-error low-rank approximation}}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\textsf{\small\color{accent} LOW-RANK APPROXIMATION}}
+\rhead{\textsf{\small\color{ink}v0.1 \quad 13 December 2026}}
+\lfoot{\textsf{\footnotesize\color{ink}AI-generated draft \quad / \quad Specialist review requested}}
+\rfoot{\textsf{\small\thepage}}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.2pt plus 1pt minus 1pt}
+\setlength{\abovedisplayskip}{7pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{7pt plus 1pt minus 1pt}
+\def\heading#1{\par{\LARGE\bfseries\color{ink}#1\par}\vspace{3pt}}
+\def\sub#1{\par\vspace{4pt}{\large\bfseries\color{accent}#1\par}}
+\newcommand{\K}{\mathbb K}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\I}{\mathbf 1}
+\newcommand{\A}{\mathcal A}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\barl}{\log_2\log_2 n}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\logscale}{\frac{n\log_2 n}{\barl}}
+\newcommand{\logbench}{B_n}
+\newcommand{\md}{\mathcal H}
+\newcommand{\msc}{\mathcal M}
+\newcommand{\Pp}{P_\pi}
+\newcommand{\ee}{\varepsilon}
+\newcommand{\hlabel}[1]{\textbf{\color{ink}#1.}}
+\newcommand{\finish}{\hfill\(\square\)}
+\newcommand{\Mat}{\operatorname{Mat}}
+\newcommand{\V}{\mathcal V}
+\newcommand{\D}{\mathcal D}
+\newcommand{\Rk}{\operatorname{R}}
+\newcommand{\M}{\mathcal M}
+\newcommand{\RR}{\mathrm R_{\mathbb R}}
+\newcommand{\om}{\omega_{\mathbb R}}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Rr}{\mathrm R_{\mathbb C}}
+\newcommand{\ad}{\operatorname{ad}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\F}{\mathcal F}
+\newcommand{\Dscr}{\mathcal D}
+\newcommand{\Lscr}{\mathcal L}
+\newcommand{\Mcal}{\mathcal M}
+\newcommand{\Gcal}{\mathcal G}
+
+\newcommand{\BR}{\underline{\mathrm R}}
+\newcommand{\RRR}{\mathrm R}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\loss}{\operatorname{opt}}
+\newcommand{\jac}{\operatorname{Jac}}
+\newcommand{\pair}[2]{\langle #1,#2\rangle}
+\newcommand{\frob}{\mathrm F}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\range}{\operatorname{im}}
+\newcommand{\pa}{\partial}
+\newcommand{\XX}{\widehat X}
+\newcommand{\YY}{\widehat Y}
+\newcommand{\At}{\widehat A}
+\newcommand{\ZZ}{\widehat M}
+\begin{document}
+\raggedbottom
+\heading{Matrix multiplication inside\\[2pt]relative-error low-rank approximation}
+\textsf{\color{accent}Lower bounds for factors, dense outputs and orthonormal bases}
+
+Let \(1\le r<n,\ l=n-r\). A randomized algorithm gets a real \(n\times n\) matrix \(M\) and returns factors \(U,V\) of sizes \(n\times r,r\times n\). For each input require positive success probability at least \(p>0\) for
+\[
+       \|M-UV\|_{\frob}\le K\loss_r(M), \qquad
+        \loss_r(M)=\min_{\rank Z\le r}\|M-Z\|_{\frob}.
+\]
+Here \(K\ge 1\) is any finite factor. Both \(K\) and \(p\) can depend on \(n,r\). There is no charge for multiplying the returned factors in the definition of success. We count scalar inputs to nonlinear gates, with arbitrary fixed affine operations free.
+
+\sub{Two main bounds}
+Write \(\RRR(a,b,c)\) for the real tensor rank of multiplying an \(a\times b\) by a \(b\times c\) matrix and \(\BR(a,b,c)\) for its real Euclidean border rank. Let \(s\) be the slot budget of the circuit. Section 1 specifies the two models.
+\[
+\begin{array}{ll}
+\textbf{A.}\quad\text{Rank-}r\text{ inputs alone, locally Lipschitz gates}
+     & \boxed{\,2s\ge\RRR(l,r,r)\,}\\[6pt]
+\textbf{B.}\quad\text{Invertible inputs alone, definable gates}
+     & \boxed{\,2s\ge\BR(l,r,r)\,}
+\end{array}
+\]
+A uses the exactness forced when the optimum is zero. B excludes those inputs entirely. It applies in particular to finite real arithmetic trees with comparisons, division and square roots. It allows the factors to diverge as the input approaches rank \(r\). Neither theorem needs an assumption on the numerical value of the matrix multiplication exponent.
+
+For \(n=2m,\ r=m\), the tensor in both displays is square multiplication of side \(m\). In B even a factor of a million requires at least half its border rank in slots. With binary gates this means at least one quarter of the border rank in gates.
+
+\sub{Why factors matter}
+A factorization can change basis arbitrarily between the two factors. We recover multiplication by pairing their derivatives in complementary directions. The unknown basis cancels. The proof for invertible inputs holds the \emph{output} subspaces fixed during a second differentiation.
+
+For \(r/n\) bounded away from zero and one, Theorem E identifies the optimal randomized exponent as \(\omega_{\R}\) for every fixed factor \(K>1\), even on invertible inputs alone. Theorem C covers two other output formats. Theorem D uses Jordan chains to allow extra factor columns on rank-\(r\) inputs. The results are proposed for adversarial review. All asymptotic comparisons concern ideal real computation. They give no bit or wall-clock complexity estimates.
+\newpage
+\heading{1. Models and quantifiers}
+\textbf{Circuit cost.} A path uses fixed affine combinations, copying, and scalar gates with positive arities \(k_i\), paying \(s=\sum_i k_i\). Choices of gates and linear coefficients can depend on the path and on random coins. Within a path they are fixed before the numerical input is given. A path formula may be evaluated beyond the inputs that select it, where defined. Use jointly measurable success events and input-independent randomness.
+
+\hlabel{Model A} For fixed coins use at most countably many paths, each locally Lipschitz at the gate arguments where used, on open domains. Path selection can be arbitrary with measurable path success sets. This includes finite arithmetic algorithms with comparisons. A square root at zero can be handled by a separate path with a constant-zero gate there.
+
+\hlabel{Model B} For fixed coins use a finite tree definable in an o-minimal expansion of the ordered real field, with real parameters. This means that the gates, their domains and path tests are definable in a common such structure. Semialgebraic functions suffice for ordinary arithmetic, radicals, branching and comparisons. The circuit can be undefined on singular inputs. There is no uniform bound on slopes, algebraic degrees or coefficients. Section 5 explains the two elementary consequences of cell decomposition used here.
+
+A different tree is allowed for each \(n,r\). For fixed sizes the algorithm has to work at all input scales. The complexity of a gate description is uncharged. A single gate returns a scalar. A path receives only the matrix input and its own fixed constants. In particular there is no extra advice signal depending on the input.
+
+\sub{Ranks and derivatives}
+For a bilinear map \(T\), \(\RRR(T)\) is the minimum number of summands \(a(H)b(W)c\), with \(a,b\) linear and \(c\) a fixed vector. Its border rank is the minimum bound on the ranks of a sequence converging coefficientwise to \(T\). In either case fixed linear transformations of the three spaces cannot increase the bound. Pairing with a dual argument gives an equivalent trilinear form. Use real coordinates throughout.
+
+If \(r,l\ge c n\) with \(c>0\), each main bound implies a constant times the corresponding rank for size \(n\) square multiplication. Restrict to the smaller square and use blocking, padding and subadditivity. For the exponent comparison put \(\omega_{\R}=\inf_m\log_m\RRR(m,m,m)\) over \(m\ge2\). Section 10 recalls why border rank gives the same exponent. In particular the results imply \(\Omega_c(n^{\omega_{\R}})\) slots in this range. The finite inequalities stand on their own.
+
+\textbf{Other norms.} The factor and dense lower bounds extend to any fixed matrix norm by norm equivalence at fixed dimension. The upper bound and exponent equality in Theorem E use the Frobenius norm.
+\newpage
+\heading{2. A derivative network}
+\hlabel{Lemma 1} Let a circuit be evaluated on data depending smoothly on local parameters. At almost every parameter in Model A, the signal derivatives are obtained by propagating input derivatives through a linear network \(J(z)\), polynomial in one scalar \(z_i\) per slot. In the ambient input and output spaces,
+\[
+                \rank\big(\partial_{z_i}J(z)\big)\le1
+                        \qquad\text{for every }z.                  \tag{1}
+\]
+In Model B the same conclusions hold on open pieces of full measure in a parameter domain with definable smooth input. There the slot values may be chosen definably and locally \(C^1\) on a further open partition up to a null set.
+
+\textit{Proof.} In A all composed signals are differentiable simultaneously almost everywhere by local Lipschitz continuity and Rademacher's theorem. For a gate with incoming tuple \(v\) and scalar output \(g(v)\), a direction in the kernel of \(\dd v\) gives variation \(o(|t|)\) in \(v\), hence also in the output. The derivative of the output is therefore a linear combination of the rows of \(\dd v\). Use those coefficients as the slots.
+
+In B take open definable pieces where the signals are \(C^2\) and each incoming tuple has constant derivative rank. Lower-dimensional pieces are null. By the constant rank theorem its local level set has tangent space \(\ker\dd v\). The output is constant on that level set, so the row-span assertion holds even for gates without continuous extensions. Choose a maximal nonsingular pivot by a fixed list of minors and solve for the coefficients. Subdivide to keep the pivots fixed. These statements concern the derivatives within an open piece of one path.
+
+In both cases the resulting linear network acts on arbitrary ambient directions. Its action agrees with the actual derivatives on the allowed parameter directions. Its entries are polynomial by acyclicity. Varying one coefficient alone adds one upstream linear form times a downstream vector, giving (1). \finish
+
+\sub{Two uses of a network}
+For fixed linear maps on either side of \(J\), (1) still holds. For a product of two such maps, either possibly transposed, the partial derivative has rank at most two by the product rule. If we differentiate the slots linearly in the direction \(H\), the resulting operator applied to \(W\) therefore has tensor rank at most \(2s\). Each slot contributes a scalar linear form in \(H\) multiplying a matrix of rank at most two.
+
+In A the slot variation will be an algebraic derivation of the actual values at one point. In B it will be ordinary differentiation. In both arguments all surrounding linear maps must stay fixed during this step.
+\newpage
+\heading{3. The rank chart and the selected point}
+For \(A\in\Mat_r\) invertible, \(X\in\Mat_{l,r}\) and \(Y\in\Mat_{r,l}\), set
+\[
+ L_X=\begin{pmatrix}I&0\\ X&I\end{pmatrix},\qquad
+ R_Y=\begin{pmatrix}I&Y\\0&I\end{pmatrix},\qquad
+ M_0=L_X\begin{pmatrix}A&0\\0&0\end{pmatrix}R_Y .
+\]
+This parameterizes the rank-\(r\) matrices whose initial \(r\)-square block is invertible. Restrict to a bounded open box of triples with \(A\) uniformly invertible. In this chart a variation with \(\dd A=0\) has either of the following forms, or their sum,
+\[
+ E_C(Y)=\binom{0}{C}\begin{pmatrix}I&Y\end{pmatrix},
+ \qquad
+ F_B(X)=\binom{I}{X}\begin{pmatrix}0&B\end{pmatrix},
+                                                        \tag{2}
+\]
+where \(C\in\Mat_{l,r},\ B\in\Mat_{r,l}\). These correspond to \(\dd X=CA^{-1}\) and \(\dd Y=A^{-1}B\).
+
+\sub{Choosing the point for Theorem A}
+Every successful output has \(UV=M_0\). Integrate the success probability over the box. Some fixed coins and then one path have success on a positive-measure set. It suffices from the start to have a positive-measure set on which that path gives exact factors. At almost every successful point all derivatives in Lemma 1 exist and the derivative of \(UV-M_0\) in chart coordinates is zero. Indeed a differentiable function vanishing on a set of density one at a point has zero derivative there, since a nonzero linear term separates a cone of positive relative volume from its zero set.
+
+By Fubini choose \(X,Y\) for which these good points include a positive-measure set of \(A\)'s. Include \(X,Y\) and every fixed path coefficient needed in the linear network in a countable subfield \(K\) of \(\R\). Choose \(A\) from that set with entries algebraically independent over \(K\). Only a countable union of polynomial zero sets is excluded. Thus \(A^{-1}\) also has algebraically independent entries over \(K\), since inversion is a rational involution.
+
+\sub{Algebraic differentiation}
+We may prescribe \(\delta_H(A^{-1})=H\), fixing \(K\), initially in matrix unit directions. Extend each derivation to the field generated also by the slot values and any finite auxiliary list. Assign derivative zero on an additional transcendence basis. For an algebraic generator \(w\) with minimal polynomial \(p\), use \(\delta w=-(\delta p)(w)/p'(w)\), where the numerator differentiates coefficients. This respects the defining relation and extends by the field rules since the characteristic is zero. Take linear combinations in \(H\) after evaluating the derivatives. No continuity of the choice of slots is used.
+\newpage
+\heading{4. Removing the choice of basis}
+At the chosen point write \(P=U_{\rm top}\) and \(Q=V_{\rm left}\) for the initial \(r\)-square blocks. The product identity forces
+\[
+          U=\binom{I}{X}P,\qquad V=Q\begin{pmatrix}I&Y\end{pmatrix},
+                        \qquad PQ=A .
+\]
+Both \(P,Q\) are invertible. The argument allows their basis to depend arbitrarily on the input subject to the regularity already specified.
+
+Form two restrictions of the same linearized network. Denote its two output blocks by \(J_U,J_V\). Put
+\[
+ \begin{split}
+ {\cal U}(C)&=\begin{pmatrix}-X&I\end{pmatrix} J_U[E_C(Y)],\\
+ {\cal V}(B)&=J_V[F_B(X)]\binom{-Y}{I}.
+ \end{split}                                                       \tag{3}
+\]
+Apply the derivative identity \(\dd(UV)=\dd M_0\) first in the \(C\) direction. Multiply on the left by \((-X,I)\), which kills \(U\), and take the first \(r\) columns. In the \(B\) direction multiply on the right by the vertical block in (3), which kills \(V\), and take the first \(r\) rows. This yields
+\[
+              {\cal U}(C)Q=C,\qquad P{\cal V}(B)=B.
+\]
+In particular we do not need to choose differentiable coordinates for the unknown basis. Pair the two restrictions using traces,
+\[
+      \tr\big({\cal U}(C){\cal V}(B)\big)
+        =\tr(C Q^{-1}P^{-1} B)=\tr(C A^{-1} B).
+\]
+Define the linear map \(T\) by \(\tr(T(C)B)=\tr({\cal U}(C){\cal V}(B))\) for every \(B\). The pairing is nondegenerate, so \(T(C)=C A^{-1}\). It is a composition of two copies of the network, one transposed in the indicated dual coordinates. In particular there is no need to multiply the two output factors inside the algorithm.
+
+\sub{Proof of Theorem A}
+Differentiate the coefficient identity for \(T\) using Section 3. The surrounding maps in (3) use only \(X,Y\) and fixed coefficients. Thus \(\delta_H T(C)=CH\) has tensor rank at most \(2s\) by (1), as claimed. \finish
+
+\textbf{Example.} If \(n=2m,r=m\), the two directions \(B,C\) are square. At a generic rank-\(m\) input even an algorithm that never sees a matrix of any other rank must carry the derivatives of two complementary changes of basis. The product of those changes is the inverse of an arbitrary \(m\)-square matrix.
+\newpage
+\heading{5. Working only with invertible inputs}
+\sub{A derivative estimate on sets of success}
+We use two standard facts about o-minimal structures. Definable functions are piecewise \(C^k\) for each fixed finite \(k\), and a definable family of subsets of a line has a uniform bound on the number of connected components. Both follow from cell decomposition. We use the following consequence repeatedly.
+
+\hlabel{Lemma 2} On subsets \(S_t\) of a fixed bounded box, suppose a scalar definable family \(g_t\) is locally \(C^1\) on the open pieces under consideration. For \(a,b>0\) and any coordinate \(i\),
+\[
+ \big|\{x\in S_t:\ |g_t(x)|\le a,\ |\partial_i g_t(x)|>b\}\big|
+                          \ \le\ C a/b .                            \tag{4}
+\]
+Here all sets are definable, vertical bars on a set denote volume, and \(C\) may depend on the family and box but is independent of \(t,a,b\).
+
+\textit{Proof.} Slice along that coordinate and separate the signs of the derivative. On each of a uniformly bounded number of intervals the length is at most \(2a/b\) by the mean value theorem. Points have length zero. Integrate over the other coordinates. \finish
+
+Say \(g_t\to0\) in measure on \(S_t\) if the volume in \(S_t\) where \(|g_t|>\eta\) tends to zero for each \(\eta>0\), along the sequence being studied. By (4), its partial derivatives then also tend to zero in measure. First hold \(b=\eta\) fixed and then let \(a\) tend to zero. A bounded family has derivatives bounded in measure, meaning that the exceptional volumes tend uniformly to zero as the threshold tends to infinity. These facts apply componentwise in fixed dimension. The product of a family bounded in measure with one tending to zero in measure tends to zero in measure, by splitting at a large fixed threshold.
+
+\sub{Selecting one tree and one path}
+Use the chart
+\[
+ M_t=L_X\begin{pmatrix}A&0\\0&tD\end{pmatrix}R_Y ,
+ \qquad t>0 ,
+\]
+where \(D\) varies in a bounded open box of uniformly invertible \(l\)-square matrices. Use normalized volume on the joint box. This chart is a diffeomorphism onto its image at each \(t>0\), by block elimination. Every input is invertible and \(\loss_r(M_t)\le t\|D\|_{\frob}\).
+
+Along \(t=1/j\) the expected success volume over coins is at least \(p\). Reverse Fatou for bounded volumes gives fixed coins with positive limsup. A finite path set then gives one path with success volume bounded below along a subsequence. We use that path from now on.
+\newpage
+\heading{6. Coordinates of the approximate answer}
+Enlarge the successful subset of the selected path to its definable subset \(S_t\) satisfying
+\[
+       \|\ZZ-M_0\|_{\frob}\le c t,\qquad \ZZ=UV ,                 \tag{5}
+\]
+where \(c=(K+1)\sup\|D\|_{\frob}\). That is, keep all points on the path satisfying (5). Remove lower-dimensional exceptions to work on open smooth pieces. This includes the full-dimensional parts of the path and of the selected subset, with the slot representations of Lemma 1. All families used below are definable with \(t\) as a parameter. Subdivision and removal of null sets may be repeated for finitely many derivatives.
+
+For small \(t\), the top-left block \(\At\) of \(\ZZ\) is uniformly invertible. Its rank forces \(\rank\ZZ=r\). Hence
+\[
+       \ZZ=\binom{I}{\XX}\At\begin{pmatrix}I&\YY\end{pmatrix},
+       \qquad \XX=\ZZ_{21}\At^{-1},\qquad \YY=\At^{-1}\ZZ_{12}.
+\]
+Define \(e_X=\XX-X,\ e_Y=\YY-Y,\ e_A=\At-A\). All three are \(O(t)\) on \(S_t\), with bounded inverses where required. By (4) their derivatives in the box variables tend to zero in measure. More precisely, derivatives of each error divided by \(t\) are bounded in measure. Thus even derivatives in \(D\) followed by division by \(t\) remain bounded in measure.
+
+\sub{A change of directions}
+Evaluate the network on the ambient directions \(E_C(\YY)\), \(F_B(\XX)\) from (2). They differ from \(E_C(Y)\), \(F_B(X)\) only in the lower-right block. In the coordinates \((A,X,Y,D)\) they are, respectively,
+\[
+        (0,CA^{-1},0,Ce_Y/t),\qquad(0,0,A^{-1}B,e_X B/t).
+\]
+Indeed the extra lower-right blocks are \(Ce_Y,e_XB\). These coordinate directions are bounded on the box for fixed \(C,B\). Thus the linear maps
+\[
+       \Gamma(C)=\dd\XX[E_C(\YY)],\qquad
+       \Lambda(B)=\dd\YY[F_B(\XX)]
+\]
+satisfy \(\Gamma(C)-CA^{-1}\to0\) and \(\Lambda(B)-A^{-1}B\to0\) in measure. Here \(\dd\) takes the ambient differential at fixed \(t\) and evaluates it on the displayed direction at that point. The assertions hold for all coefficients by taking finitely many basis directions.
+
+The factors \(U,V\) themselves need not be bounded. For example one may rescale a factor by \(1/t\) and the other by \(t\). No derivative estimate is made on either factor separately.
+\newpage
+\heading{7. Freezing the output subspaces}
+Use (3) at each point of \(S_t\), now with \(X,Y\) everywhere in that formula replaced by \(\XX,\YY\). Define \(T_t\) by the same trace pairing. Write \(P=U_{\rm top},\ Q=V_{\rm left}\). Differentiating the exact identities \(U=\binom{I}{\XX}P,\ V=Q(I,\YY)\) on the path gives
+\[
+      {\cal U}(C)=\Gamma(C)P,\qquad
+      {\cal V}(B)=Q\Lambda(B),\qquad PQ=\At.
+\]
+Thus \(\tr(T_t(C)B)=\tr(\Gamma(C)\At\Lambda(B))\). Section 6 gives
+\[
+                 T_t(C)-C A^{-1}\longrightarrow 0
+                    \quad\text{in measure on }S_t.                  \tag{6}
+\]
+This step cancels the choice of basis \emph{before} taking a limit. By Lemma 2 all first box derivatives of the coefficient difference in (6) also tend to zero in measure.
+
+\sub{Proof of Theorem B}
+Ordinary differentiation in \(A\) alone could charge extra terms from the moving coefficient matrices \(\XX,\YY\) in (3). Instead set
+\[
+        G=\partial_{(X,Y)}(\XX,\YY),\qquad
+        J_0=\partial_A(\XX,\YY).
+\]
+Here \(G\to I,\ J_0\to0\) in measure. Discard the exceptional set where \(\|G-I\|_{\op}>1/2\), of volume tending to zero. For an arbitrary \(r\)-square matrix \(H\), choose the pointwise direction
+\[
+      \dot A=-AHA,\qquad
+      (\dot X,\dot Y)=-G^{-1} J_0[\dot A],\qquad \dot D=0.           \tag{7}
+\]
+It is linear in \(H\), bounded in measure as an operator, and yields exactly \(\dot{\XX}=\dot{\YY}=0\) and \(\dot{(A^{-1})}=H\). There is no differentiation of the direction itself.
+
+In this direction the derivative of \(T_t\) has rank at most \(2s\) as a tensor in \(H,C\), by Lemma 1 and the frozen surrounding maps. By (6), (7) it converges in measure to \((H,C)\mapsto CH\). The volumes of \(S_t\) stay bounded below. Select a subsequence and one point at each step where all coefficient errors tend to zero simultaneously. The ordinary definition of real border rank now gives \(\BR(l,r,r)\le 2s\). \finish
+
+\textbf{Quantifiers.} Each selected circuit is the fixed path for the same coins. Each selected point is invertible. The limiting tensor is independent of their positions. In particular this proof needs no branch selection or continuity at any rank-deficient matrix.
+\newpage
+\heading{8. Two other output formats}
+\hlabel{Theorem C} In Model B keep the success probability and error requirement on invertible inputs. The following lower bounds hold for other outputs.
+\[
+\begin{array}{ll}
+  \text{Explicit matrix } Z,\ \rank Z\le r,\
+     \|M-Z\|_{\frob}\le K\loss_r(M) & s\ \ge\ \BR(l,r,l),\\[3pt]
+  \text{Orthonormal } W\in\Mat_{n,r},\
+      \|M-WW^\top M\|_{\frob}\le K\loss_r(M)
+          &2s\ \ge\ \BR(l,h,h),\quad h=\lfloor r/2\rfloor .
+\end{array}
+\]
+Use zero for a rank with a zero dimension. The second claim concerns output of \(W\) alone. An arbitrary unnormalized spanning set would be a different guarantee.
+
+\sub{Explicit matrix}
+Use Sections 5--6 for \(\ZZ=Z\), retaining \(\rank Z\le r\) in the enlarged set. The network \(J\) now produces the ambient derivative of \(Z\). Since \(Z-M_0=O(t)\) on \(S_t\), Lemma 2 on the original direction \(F_B(X)\) gives
+\[
+                  (J-I)F_B(X)\longrightarrow0
+                    \quad\text{in measure}.
+\]
+Indeed this direction is \(\dot Y=A^{-1}B\) with the other box variables fixed. Differentiate the coefficient difference in \(X\) by (4), in direction \(H\in\Mat_{l,r}\). It follows that
+\[
+              (\partial_XJ[H])F_B(X)
+                 +(J-I)\begin{pmatrix}0&0\\0&HB\end{pmatrix}
+                    \longrightarrow0
+                    \quad\text{in measure}.
+\]
+The bounded linear readout \(\Pi(T)=(-\XX,I)T\binom{-\YY}{I}\) annihilates the whole image of \(J\), by differentiating the rank-\(r\) chart for \(Z\) on an open piece. It sends a pure lower-right block to itself. Therefore
+\[
+                   \Pi\big((\partial_XJ[H])F_B(X)\big)
+                               \longrightarrow HB .
+\]
+Apply \(\Pi\) after differentiation. The left tensor has rank at most \(s\) by (1). Selecting points proves the first claim. \finish
+
+When \(r\) is small compared with \(n\), this is a different rectangular multiplication problem from the one in Theorem B. Explicitly producing the entries can matter.
+\newpage
+\heading{8.1. Orthonormal basis only}
+Use \(\ZZ=WW^\top M_t\) for analysis, without adding it to the paid computation. Retain \(W^\top W=I\) on the selected set. The output subspace equals the column space of \(\ZZ\) since both have dimension \(r\). With \(P=W_{\rm top}\), write
+\[
+           W=\binom{I}{\XX}P,\qquad
+           P P^\top=(I+\XX^\top\XX)^{-1}.
+\]
+Only the derivative of the actual output \(W\) is used in the network. Set
+\[
+       {\cal U}(C)=(-\XX,I)J_W[E_C(\YY)]=\Gamma(C)P .
+\]
+Take \(T_t={\cal U}^*{\cal U}\) using the Frobenius inner product. By Section 6,
+\[
+             T_t(C)-C S\longrightarrow 0
+              \quad\text{in measure},\qquad
+           S=A^{-1}(I+X^\top X)^{-1}A^{-\top}.
+\]
+Again the first derivatives of this difference converge to zero in measure. The matrix \(S\) is uniformly positive definite with bounded norm on the box.
+
+Given a symmetric \(r\)-square direction \(K_0\), use (7) with its first prescription replaced by \(\dot A=-\tfrac12 A K_0 S^{-1}\). Keep the equations for \((\dot X,\dot Y)\) and \(\dot D\). Then \(\XX,\YY\) are stationary and \(\dot X,\dot Y\to0\) in measure as linear maps of \(K_0\). At fixed \(X\) the derivative of \(S\) is
+\[
+               -A^{-1}\dot A S-S\dot A^\top A^{-\top}=K_0 .
+\]
+The contribution from \(\dot X\) tends to zero in measure by smoothness on the compact closure of the box. Thus derivatives of \(T_t(C)\) with tensor rank at most \(2s\) converge in measure to \(CK_0\). For \(h=\lfloor r/2\rfloor\) place an arbitrary \(h\)-square matrix in the first off-diagonal block of \(K_0\), its transpose in the opposite block, and zeros elsewhere. Use the first \(h\) columns of \(C\) and retain the next \(h\) output columns. This gives the claimed restriction. \finish
+
+\sub{A stronger error allowance}
+In B and C one can replace (5) by \(\|\ZZ-M_0\|_{\frob}\le c t^\alpha\) for any fixed rational \(1/2<\alpha<1\). In Section 6 the changes of \(D\) cost \(O(t^{\alpha-1})\), but they act on derivatives in \(D\) of errors of size \(O(t^\alpha)\). By (4) their contribution is \(t^{2\alpha-1}\) times a family bounded in measure, hence vanishes. All later arguments use convergence in measure only. For example the conclusions persist under a bound \(K\loss_r(M)^{3/4}\) near the chart.
+\newpage
+\heading{9. Extra columns and Jordan chains}
+\hlabel{Theorem D} Use Model A on rank-\(r\) inputs. Permit a factorization of width \(r+p_0\), meaning \(U\in\Mat_{n,r+p_0}\), \(V\in\Mat_{r+p_0,n}\). Assume
+\[
+     p_0 n\le (1-\epsilon)lr,\qquad 0<\epsilon\le1 .
+\]
+Then for \(J_*=\lceil 2/\epsilon\rceil\),
+\[
+ 2J_*s\ \ge\ \RRR(b,b,b),\qquad
+ b=\left\lfloor\frac{\epsilon lr}{2J_*(2J_*l+r)}\right\rfloor .
+\]
+Consequently \(s=\Omega_{\epsilon,c}(\RRR(n,n,n))\) when \(r,l\ge cn\). At \(n=2m,\ r=m\), the conclusion permits any fixed fractional widening strictly below \(50\%\). This result uses exactness on the rank chart. We have no corresponding full-rank theorem with this widening.
+
+\sub{A defective operator}
+Choose the point as in Section 3. In aligned coordinates write
+\[
+            L_X^{-1}U=\binom{P}{E},\qquad
+            V R_Y^{-1}=\begin{pmatrix}Q&F\end{pmatrix}.
+\]
+Multiplication gives \(PQ=A,\ EQ=0,\ PF=0,\ EF=0\). Let \(a=\rank E,\ d=\rank F\). The image of \(F\) lies in \(\ker P\cap\ker E\). The image of \(Q\) complements \(\ker P\) and is killed by \(E\). Thus \(a+d\le p_0\).
+
+Use \({\cal U},{\cal V}\) from (3) with the new widths. Differentiate the lower-left and upper-right blocks, holding the aligning matrices fixed at the point. There are linear maps \(S_1,S_2\) with
+\[
+           {\cal U}(C)Q=C-E S_1(C),\qquad
+           P{\cal V}(B)=B-S_2(B)F .
+\]
+The two corrections here have operator ranks at most \(ar,dr\). Insert the projection \(Q A^{-1}P\) in the trace pairing. The contribution is
+\[
+             \tr\big((C-E S_1(C))A^{-1}(B-S_2(B)F)\big).
+\]
+It differs from \(\tr(CA^{-1}B)\) by a pairing of rank at most \((a+d)r\), by first changing the left argument and then the right. The complementary projection has rank \(p_0\), so its pairing factors through \(l\times p_0\) coordinates. Thus \(T\) from Section 4 differs from right multiplication by \(A^{-1}\) by an operator of rank at most \(p_0(r+l)=p_0n\).
+\newpage
+\heading{9.1. Recovering a square product}
+Transpose the data spaces so that the error operator is
+\[
+          D_*=L-T_*,\qquad L(W)=A^{-\top}W,\qquad W\in\Mat_{r,l}.
+\]
+Here \(T_*(W)=T(W^\top)^\top\). There are at least \(\epsilon lr\) Jordan blocks at zero by nullity. At most \(lr/(J_*+1)\) have length greater than \(J_*\). Some length \(j\le J_*\) occurs \(k\ge\epsilon lr/(2J_*)\) times. On those chains use insertion and coordinate maps \(W_i,Z_i\) at levels \(0\le i<j\), satisfying
+\[
+ D_*W_i=W_{i-1},\quad Z_i D_*=Z_{i+1},\quad Z_i W_i=I_k,\qquad W_{-1}=0,\ Z_j=0 .
+\]
+Use ordinary nilpotent Jordan form on the generalized kernel and the invariant image complement. Include the coordinates in the field in Section 3, now prescribing \(\delta_H A^{-\top}=H\). Differentiate the first identity, apply \(Z_i\), and sum. The terms involving derivatives of \(W_i\) telescope, so the tensor
+\[
+ {\cal T}(H,u)=\sum_i Z_i(H W_i u)=\sum_i Z_i((\delta_H T_*)W_i u)
+\]
+has rank at most \(2js\) and \({\cal T}(I,u)=ju\). The latter identity keeps the full pairing, even when the original left and right kernels pair to zero.
+
+\sub{A restriction argument}
+Pair with \(v\) and concatenate \(W_i u\) and \(Z_i^*v\) horizontally. This gives \(\langle V(v),HU(u)\rangle\) on spaces of \(r\times M\) matrices, \(M=jl\), with Frobenius pairing of rank \(k\). Let \(b\ge1\) satisfy \(b(2M+r)\le k\). Choose \(P_1,P_2\) of size \(b\times r\) maximizing separately the ranks of \(P_1U,P_2V\). Let \(L_1,L_2\) span the rows of the matrices in the respective kernels, interpreted in the original spaces.
+
+The image of \(P_1U\) contains every matrix with rows in \(L_1\). Indeed perturb \(P_1\) by \(tG\). Maximality implies \(GU(\ker P_1U)\subseteq\range(P_1U)\). In bases putting the unperturbed map in identity-plus-zero form, border the identity by one row and column. The linear coefficient of this identically vanishing minor is the corresponding kernel-to-quotient entry. Select one row at a time and add. The second image has the analogous property.
+
+On the two kernels the pairing has rank at least \(k-2bM\), and at most \(r\) times the dot-product rank between \(L_1,L_2\). Choose \(b\) dual rows on either side, stacked as \(R,S\) with \(RS^\top=I_b\). Lift \(P_1U=YR,\ P_2V=ZS\) linearly. Setting \(H=P_2^\top X P_1\) gives \(\langle Z,XY\rangle\). The displayed \(b\) in Theorem D qualifies, with the zero case vacuous. \finish
+\newpage
+\heading{10. The randomized exponent}
+\hlabel{Theorem E} Fix \(K>1\), success probability \(2/3\) on each input, and a rank sequence with \(r,n-r\ge cn\) for a constant \(c>0\). The optimal randomized exponent for the factor problem in Model B is \(\omega_{\R}\). The same holds for the two outputs in Theorem C. This holds both on the class of invertible matrices alone and on all real matrices. The upper bound uses input-independent real Gaussian randomness. The exponent is the infimum of powers giving a worst-path cost bound up to constants.
+
+This exponent equality also holds when counting \emph{all} operations in a finite real tree with addition, subtraction, multiplication, division, square root and comparisons, with independent real Gaussian draws. Each such operation uses at most two slots, and the upper bound below also counts the linear operations.
+
+\textit{Lower bound.} Theorems B and C suffice. For completeness let \(T\) be square multiplication of side \(m\ge2\), of real border rank \(a\). In its fixed tensor space of dimension \(d\), \(T^{\otimes k}\) lies in the linear span of \(S^{\otimes k}\) for tensors \(S\) of rank at most \(a\), by continuity and closedness of linear subspaces. These powers lie in a symmetric power of dimension \(\binom{k+d-1}{d-1}\). A basis from that spanning set expresses multiplication of side \(m^k\) with rank at most \(\binom{k+d-1}{d-1}a^k\), by grouping the tensor factors. Taking \(k\)-th roots gives \(a\ge m^{\omega_{\R}}\).
+
+\sub{Upper bound by simultaneous power iteration}
+This is a standard algorithm. We include an argument for the exponent in the precise model. Draw \(G\) of size \(n\times r\) with independent standard normal entries and form
+\[
+                 B=(MM^\top)^q M G,\qquad d=2q+1 .
+\]
+Project \(M\) onto the column space of \(B\). In left singular coordinates, writing \(\lambda_i=\sigma_i^2\) in descending order, the sample is \(\diag(\lambda_i^{d/2})\binom{G_1}{G_2}\) in distribution, with \(G_1\) square of side \(r\). If \(\rank M\le r\) the retained span contains all columns of \(M\) almost surely. Otherwise it is the graph of the matrix
+\[
+                 F_{ji}=(G_2G_1^{-1})_{ji}
+                      (\lambda_{r+j}/\lambda_i)^{d/2}.
+\]
+With probability above \(2/3\), \(\|G_2G_1^{-1}\|_{\frob}\le 100n^3\). Indeed \(\|G_2\|_{\frob}\le10n\) except with probability at most \(1/100\) by Markov. Each column of \(G_1\) has distance from the span of the others distributed as the absolute value of a standard normal. With probability at least \(9/10\) all these distances are at least \(1/(10n)\), by a union bound. Their reciprocals are the row norms of \(G_1^{-1}\). Use these events below.
+\newpage
+\heading{10.1. Error and operation count}
+Let \(P\) be the orthogonal projection onto the graph of \(F\). Put \(a_i=1-P_{ii}\) on the first \(r\) coordinates and \(b_j=P_{r+j,r+j}\) on the rest. Then
+\[
+     \sum_i a_i=\sum_j b_j,\qquad
+     a_i\le\|F_{:,i}\|^2,\qquad b_j\le\|F_{j,:}\|^2.
+\]
+The first identity uses \(\tr P=r\). For the others use the distance of a top basis vector to its lift and the formula \(F(I+F^\top F)^{-1}F^\top\) for the lower-right block. Set \(\tau=\lambda_{r+1}>0\) and \(S=\sum_{j>r}\lambda_j=\loss_r(M)^2\) by the singular value decomposition. The squared error above optimum is
+\[
+   \Delta=\sum_{i\le r}(\lambda_i-\tau)a_i
+              +\sum_{j\le l}(\tau-\lambda_{r+j})b_j.
+\]
+Fix \(0<\eta<1\), \(L=100n^3\) and \(\rho=L^2(1+\eta)^{1-d}\).
+The first sum over \(\lambda_i>(1+\eta)\tau\) is at most \(\rho\tau\) by the entries of \(F\). The tail mass \(\sum b_j\) over \(\lambda_{r+j}<\tau/(1+\eta)\) is at most \(\rho\), so its contribution is at most \(\rho\tau\). The remaining terms together are at most \(2\eta\tau\sum b_j\). The number of remaining tail indices is at most \((1+\eta)S/\tau\). Thus
+\[
+                \Delta\le [2\rho+2\eta(1+\eta+\rho)]S.
+\]
+Choose \(\eta\) small in terms of \(K\), then \(q=O_K(\log(2n))\) large enough that the bracket is at most \(K^2-1\). This proves the guarantee without a spectral gap.
+
+\sub{Implementation in the real model}
+Find the longest linearly independent prefix of \(B\) by binary search on positive definiteness of prefix Gram matrices. Almost surely this prefix spans the sample, by the Gaussian distribution restricted to the nonzero singular directions. Use a zero output or an arbitrary completed basis on failure as appropriate. A block Cholesky factorization tests each Gram matrix using positive pivots, a triangular solve and a Schur complement, with two recursive calls of half size. Its cost, including triangular inversion by the block inverse formula, is \(O_\delta(n^{\omega_{\R}+\delta})\) for each \(\delta>0\). Indeed recursive multiplication at that exponent follows by blocking a fixed rank algorithm, and the two-call recurrences are geometric.
+
+Orthonormalize the prefix using the Cholesky factor. Complete to \(r\) columns if needed by appending independent Gaussian columns before orthonormalization. This only improves projection error. Return \(W,\ (W,W^\top M)\), or \(WW^\top M\) as required. The power \((MM^\top)^q\) can be computed by repeated squaring. To count additions too, the fixed block rank algorithm applies fixed linear maps at each recursive level, using quadratic work per node in its local side length. This fits any strictly larger exponent than \(\omega_{\R}\). The logarithmic overhead is absorbed by decreasing \(\delta\). \finish
+\newpage
+\heading{11. Context and limits}
+\sub{Relation to earlier work}
+\textbf{Algorithms.} C. Musco and C. Musco, \href{https://arxiv.org/abs/1504.05477}{\textit{Randomized Block Krylov Methods for Stronger and Faster Approximate Singular Value Decomposition}} (2015), analyze gap-independent simultaneous iteration and block Krylov methods, including a Frobenius guarantee in Theorem 11. N. Chepurko, K. L. Clarkson, P. Kacham and D. P. Woodruff, \href{https://arxiv.org/abs/2107.08090}{\textit{Near-Optimal Algorithms for Linear Algebra in the Current Matrix Multiplication Time}} (SODA 2022), give fast algorithms including relative-error factored output. The upper bound in Section 10 is included to make the exponent statement precise.
+
+\textbf{Reductions.} C. Musco and D. P. Woodruff, \href{https://arxiv.org/abs/1711.01596}{\textit{Is Input Sparsity Time Possible for Kernel Low-Rank Approximation?}} (2017), reduce matrix multiplication to relative-error approximation of kernel matrices, including a linear kernel. Here the input is the raw matrix being approximated. The lower bound extracts a tensor from a circuit for its two returned factors, with no extra operation budget for forming a kernel, multiplying factors or recovering a basis.
+
+\textbf{Derivatives and limits.} X. Chen, \href{https://arxiv.org/abs/2611.34814}{\textit{Deterministic Verification and Computation of Real Matrix Products Have the Same Arithmetic Exponent}} (2026 preprint), uses approaching derivatives and border rank for graph verification. Section 5 also uses control of derivatives on slices. Our problem allows randomized approximation and arbitrary choices of factor coordinates. For definable cell decomposition and uniform finiteness see M. Coste, \href{https://perso.univ-rennes1.fr/michel.coste/polyens/OMIN.pdf}{\textit{An Introduction to O-Minimal Geometry}}, Chapters 2--3 and 6. For the classical approximate bilinear perspective see D. Bini, G. Lotti and F. Romani, \href{https://doi.org/10.1137/0209053}{\textit{Approximate Solutions for the Bilinear Form Computational Problem}} (1980).
+
+\sub{What remains open in this draft}
+The lower bound at positive optimum uses matrices arbitrarily close to the lower-rank locus. It makes no claim for a fixed positive lower bound on the smallest singular value relative to the largest, fixed input precision, or an additive floor on the allowed error. Access to free real randomness presupposes ideal arithmetic. The upper bound may be numerically unstable.
+
+Theorem D pays a loss for extra columns. The sharp width threshold remains open here. A triple of factors or an arbitrary implicit data structure is a separate output specification. We make no claim to have settled the optimal dependence on small \(r\), the numerical value of \(\omega_{\R}\), or the Boolean circuit problem. A targeted prior-work search cannot establish priority. All new reductions require independent review.
+\newpage
+\heading{Appendix. Why the alignment matters}
+The following example is a check on the proof of Theorem B. It is local to a chart. Use \(r=2,\ l=1\) and
+\[
+ M=\begin{pmatrix}A&AY\\ XA&XAY+t\end{pmatrix},
+ \qquad A=\begin{pmatrix}a&b\\c&d\end{pmatrix},
+ \quad X=(x,y),\quad Y=(z,w)^\top,\quad t>0 .
+\]
+These parameters are recoverable from \(M\) by its blocks and the scalar Schur complement. Set
+\[
+\begin{split}
+  \XX&=X+t(a+d,c),\qquad \YY=Y+t(b,a-d)^\top,\\
+  \At&=A+t\begin{pmatrix}1&2\\0&1\end{pmatrix},\qquad
+  P=\begin{pmatrix}t^{-3}&0\\0&t^4\end{pmatrix}
+        \begin{pmatrix}1&x\\0&1\end{pmatrix},\qquad Q=P^{-1}\At ,\\
+  U&=\binom{I}{\XX}P,\qquad V=Q(I,\YY).
+\end{split}
+\]
+On a bounded neighborhood of the base values below, for sufficiently small \(t\), \(\|M-UV\|_{\frob}=O(t)\). The optimal residual is also of order \(t\). For instance \(|\det M|=t|\det A|\) and the largest two singular values are bounded above, giving a lower bound on the smallest one.
+
+At \(A=\left(\begin{smallmatrix}2&1\\1&1\end{smallmatrix}\right)\), \(X=(1,0)\), \(Y=(1,1)^\top\), take \(C=(1,0)\) and \(B=C^\top\). Use the input-aligned directions and readouts from (3). The first direction has \(\dot X=(1,-1)\), the second has \(\dot Y=(1,-1)^\top\), and both keep \(t,A\) fixed. Direct differentiation gives
+\[
+  {\cal U}_{\rm in}(C)
+       = t^{-3}(1,\,-t^7+3t+1),\qquad
+  {\cal V}_{\rm in}(B)
+       =t^{-3}(-t^7+t^6+1,\,-1)^\top .
+\]
+Their product is \(1-3/t^5\), which diverges. The expected limit \(C A^{-1}B\) is \(1\). Thus a small error in the product need not control the pairing with input alignment.
+
+With output alignment as in Section 7 the terms containing the basis derivatives are killed exactly. Here the errors are polynomial in the chart variables and the estimates of Sections 6--7 hold locally pointwise as \(t\) decreases. The accompanying symbolic test verifies the full transfer limit and all sixteen coefficients of its frozen derivative.
+\end{document}

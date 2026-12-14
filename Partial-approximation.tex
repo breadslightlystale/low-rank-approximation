@@ -1,0 +1,223 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=25mm,top=24mm,bottom=25mm,headheight=15pt]{geometry}
+\usepackage{xcolor,fancyhdr,microtype}
+\definecolor{ink}{HTML}{152F41}
+\definecolor{accent}{HTML}{006F71}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent]{hyperref}
+\hypersetup{pdfauthor={Independent AI research experiment},pdfsubject={CC0 1.0 Universal},pdftitle={Approximation with partial outputs and relative residuals}}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\textsf{\small\color{accent} APPROXIMATE COMPUTATION}}
+\rhead{\textsf{\small\color{ink}v0.1 \quad 13 December 2026}}
+\lfoot{\textsf{\footnotesize\color{ink}AI-generated draft \quad / \quad Specialist review requested}}
+\rfoot{\textsf{\small\thepage}}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.2pt plus 1pt minus 1pt}
+\setlength{\abovedisplayskip}{7pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{7pt plus 1pt minus 1pt}
+\def\heading#1{\par{\LARGE\bfseries\color{ink}#1\par}\vspace{3pt}}
+\def\sub#1{\par\vspace{4pt}{\large\bfseries\color{accent}#1\par}}
+\newcommand{\K}{\mathbb K}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\I}{\mathbf 1}
+\newcommand{\A}{\mathcal A}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\barl}{\log_2\log_2 n}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\logscale}{\frac{n\log_2 n}{\barl}}
+\newcommand{\logbench}{B_n}
+\newcommand{\md}{\mathcal H}
+\newcommand{\msc}{\mathcal M}
+\newcommand{\Pp}{P_\pi}
+\newcommand{\ee}{\varepsilon}
+\newcommand{\hlabel}[1]{\textbf{\color{ink}#1.}}
+\newcommand{\finish}{\hfill\(\square\)}
+\newcommand{\Mat}{\operatorname{Mat}}
+\newcommand{\V}{\mathcal V}
+\newcommand{\D}{\mathcal D}
+\newcommand{\Rk}{\operatorname{R}}
+\newcommand{\M}{\mathcal M}
+\newcommand{\RR}{\mathrm R_{\mathbb R}}
+\newcommand{\om}{\omega_{\mathbb R}}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Rr}{\mathrm R_{\mathbb C}}
+\newcommand{\ad}{\operatorname{ad}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\F}{\mathcal F}
+\newcommand{\Dscr}{\mathcal D}
+\newcommand{\Lscr}{\mathcal L}
+\newcommand{\Mcal}{\mathcal M}
+\newcommand{\Gcal}{\mathcal G}
+
+\newcommand{\BR}{\underline{\mathrm R}}
+\newcommand{\RRR}{\mathrm R}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\loss}{\operatorname{opt}}
+\newcommand{\jac}{\operatorname{Jac}}
+\newcommand{\pair}[2]{\langle #1,#2\rangle}
+\newcommand{\frob}{\mathrm F}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\range}{\operatorname{im}}
+\newcommand{\pa}{\partial}
+\newcommand{\XX}{\widehat X}
+\newcommand{\YY}{\widehat Y}
+\newcommand{\At}{\widehat A}
+\newcommand{\ZZ}{\widehat M}
+\begin{document}
+\raggedbottom
+\heading{Approximation with partial outputs\\[2pt]and relative residuals}
+\textsf{\color{accent}Two ways of carrying a circuit lower bound across an error tolerance}
+
+This companion gives two distinct results. The first follows the analytic matrix functions question directly and allows vanishing tolerance on a region of nonvanishing volume. The second holds at a single, fixed relative accuracy and allows arbitrary locally Lipschitz gates. The main low-rank approximation paper is independent of both.
+
+\sub{1. Why a literal extension fails}
+In the exact problem a circuit can be required to succeed on just a positive-measure set. At any positive absolute tolerance a constant answer succeeds in a sufficiently small ball around a point of continuity. Hence the volume requirement matters. Even for a fixed region, unrestricted joint advice and increasingly complicated decoders can defeat the intended conclusion.
+
+For example, cover the bounded target image by finitely many balls of the requested radius. One arbitrary real advice value can be the integer index of a suitable ball. A univariate polynomial at each output interpolates the corresponding center coordinate on all these indices. This uses one slot per output at any precision. Its degree can grow without bound. Even without advice, if arbitrary countable selection of constants is free within a gate, selecting rational approximants gives the same obstruction. These upper bounds preclude an argument extracting a tensor from ordinary limits of such arbitrary decoders. We do not assume any superquadratic tensor-rank bound here.
+
+\sub{2. The direct approximation result}
+On an open set of matrices let \(F(X)=f(X)\) denote the primary matrix function. Assume \(f\) is non-affine and holomorphic on a connected conjugation-invariant domain meeting \(\R\), with \(f(\bar z)=\overline{f(z)}\). Inputs are real with spectrum there. Use either general matrices with \(m=n^2\) or real symmetric matrices with \(m=n(n+1)/2\) independent coordinates, also for outputs.
+
+Fix a box whose closure is in that open domain. For a sequence of tolerances tending to zero, allow a family of circuits of the same finite definable format, with arbitrary real coefficients and parameters at every tolerance. Use a common o-minimal structure containing restricted analytic functions. For example one can take any fixed finite arithmetic tree with comparisons and varying constants. Fixed formats and boxes may depend on \(n\). Each scalar gate with \(k\) inputs costs \(k\) slots. Fixed affine maps are free. Permit \(q\) arbitrary real advice values depending on the data, with no regularity requirement on their selection.
+
+\hlabel{Theorem 1} Suppose on a subset of volume at least \(\beta>0\) at each tolerance, some advice makes at least \(a\) output coordinates correct to that absolute tolerance. The positions need not be identified. If \(a-q\ge\epsilon m\) for fixed \(\epsilon>0\), then the slot budget satisfies
+\[
+                     s=\Omega_\epsilon(\BR(n,n,n)).
+\]
+Here \(\BR\) denotes real Euclidean border rank. The comparison constant and starting \(n\) depend only on \(\epsilon\). There is no uniform finite-precision threshold asserted.
+\newpage
+\heading{3. Projecting out the advice}
+\textbf{Definable format.} The entire family at a fixed \(n\), including its finite branching and its gates, is given by fixed definable formulas with a finite tuple of real parameters. These parameters, including affine coefficients, can diverge. The gates need not be continuous. For background see M. Coste, \href{https://perso.univ-rennes1.fr/michel.coste/polyens/OMIN.pdf}{\textit{An Introduction to O-Minimal Geometry}}. We use definable choice, piecewise smoothness and uniform finiteness for one-dimensional fibers.
+
+\textit{Proof of Theorem 1.} Pass to a subsequence with one fixed set of \(a\) coordinates and a fixed path, for which feasible data have volume bounded below. Indeed there are only finitely many choices. Use \(R\) for this coordinate readout. A definable successful advice function \(u(X)\) can be chosen on that feasible set since feasibility is a definable existential condition. The restriction of the analytic target to the box is definable. This new section may have no connection to the original advice rule beyond succeeding on the selected coordinates.
+
+Work on open pieces after removing lower-dimensional sets. Take all composed signals, including \(u\), locally \(C^2\), and all incoming tuples of locally constant derivative rank. Such a partition up to null sets follows by cell decomposition. A gate output is constant on level sets of the incoming tuple. By constant rank its derivative is in the span of the incoming derivatives. Choose the coefficients definably by nonsingular pivots on further pieces. The first derivative of the selected outputs has the form
+\[
+               A(z)+B(z)D u .
+\]
+Here \([A\ B]\) is the linearized transfer from independent data and help, respectively. It is a polynomial matrix of the \(s\) slot values \(z\) with \(\rank\partial_{z_i}[A\ B]\le1\). Varying just one slot injects one upstream linear form propagated through a fixed downstream vector. The slot functions may be taken locally \(C^1\) on open pieces.
+
+The output errors tend to zero in measure on the feasible sets, as do their first and second derivatives. To see this, for a definable family \(g\) on these pieces slice along a coordinate. The subset with \(|g|\le c,\ |\partial_i g|>b\) has volume at most \(C c/b\). Separate signs and use the uniformly bounded number of intervals, each of length at most \(2c/b\). Integrate across the fixed box. Thus convergence in measure implies the same for first derivatives, by fixing \(b>0\) and then sending \(c\) to zero. Iterate once. All bounds are uniform over the format parameters for this fixed \(n\).
+
+Select one point per subsequence step where all second derivative errors tend to zero, possible by the volume lower bound. The points can be kept in a compact subset avoiding any fixed closed null exceptional set, by deleting a sufficiently small neighborhood of it.
+\newpage
+\heading{4. From second derivatives to a tensor}
+At each selected point choose a matrix \(L\) of \(a-q\) orthonormal rows annihilating \(B\). Differentiate the first derivative in a direction \(H\), then apply \(L\). The term \(LB D^2u\) vanishes. What remains, applied to a fresh direction \(W\), is
+\[
+              L\,D[A\ B][H]\binom{W}{Du[W]} .
+\]
+This has tensor rank at most \(s\) by the slot property. No derivative of \(L\) occurs. All potentially unbounded terms are kept inside this rank bound. By compactness take limits of the points and of \(L\). At the limit point \(X\) we have
+\[
+       \BR\big((H,W)\longmapsto L R\,D^2 F_X[H,W]\big)\le s.       \tag{1}
+\]
+
+\sub{An invertible slice of a commutator}
+Put \(C=DF_X\) and \(\mathrm{ad}_H(W)=HW-WH\). Differentiating equivariance under change of basis, first in the matrix input and then along \(e^{tH}\), gives
+\[
+        D^2F_X[[H,X],W]=[H,C(W)]-C([H,W]).
+                                                               \tag{2}
+\]
+For symmetric inputs replace \(H\) by \(H-H^\top\) so the action stays orthogonal. The resulting right side has an invertible slice as a map of \(W\) for almost every \(X\), when \(n\ge3\).
+
+Indeed choose real \(\lambda\) with \(f''(\lambda)\ne0\), a real diagonal \(D\) with distinct entries, and skew \(K\) with \([K,D]=J-I\), where \(J\) is all ones. Take \(K_{ij}=1/(D_{jj}-D_{ii})\) off the diagonal. At \(X=\lambda I+tD\), (2) with generator \(K\) has leading term
+\[
+          \frac{t f''(\lambda)}{2}\big((J-I)W+W(J-I)\big).
+\]
+This is invertible to leading order on both spaces, since no two numbers from \(n-1,-1\) sum to zero, allowing repetition. In the symmetric case set \(H=K/2\).
+
+The determinant for this fixed generator is holomorphic on the complex spectral domain, using the local resolvent integral for primary matrix functions. That domain is connected even on complex symmetric matrices. To see this, use simple spectra, diagonalize and move the eigenvalues to \(\lambda\) along paths in the scalar domain with a fixed basis. In the symmetric case eigenvectors of a simple complex symmetric matrix are mutually orthogonal for the bilinear dot product and none can be isotropic, so use a complex orthogonal basis. Repeated spectra can first be perturbed in a small ball. By analytic uniqueness the real zero set is null. Delete it as in Section 3.
+\newpage
+\heading{5. Extracting a square product}
+The left restriction in (1) has rank \(k=a-q\). Substitute the commutator direction in (2). Its invertible slice therefore gives a pairing of rank \(k\) between the data directions and the dual of the retained output.
+
+Pairing (2) with this dual puts the trilinear form into the shape
+\[
+              \langle V(v),HU(u)\rangle+
+                        \langle U'(u),HV'(v)\rangle,               \tag{3}
+\]
+with Frobenius pairings and linear maps to matrices with \(n\) rows, of pair widths \(M_1,M_2\) with \(M_1+M_2\le8n\). Indeed there are four products with \(H\) or eight after skew symmetrizing. Fixed linear maps go into the other factors by duality. A right product can be transposed and \(\langle V,H^\top U\rangle=\langle U,HV\rangle\). In the symmetric case extend \(C\) and the readout to all matrices by symmetrizing the input, to expand the summands separately. Concatenate terms of each orientation horizontally.
+
+Here are the details of restriction. Exchange \(u,v\) if needed so the first term has pairing rank at least \(k/2\) at the witnessing slice. Choose \(b=\lfloor k/(34n)\rfloor\) and assume \(b\ge1\). Choose \(b\times n\) matrices \(P,Q\) simultaneously maximizing the ranks of
+\[
+        u\longmapsto(PU(u),QU'(u)),\qquad v\longmapsto QV(v).
+\]
+Each maximum is certified by a nonzero minor and the product of these two polynomials is nonzero. On the respective kernels let \(L_1,L_2\) be the spans of the rows of \(U,V\).
+
+The first image contains every pair \((Y,0)\) with rows of \(Y\) in \(L_1\). Perturb \(P\) by \(tG\). The derivative maps the kernel into the original image. In coordinates putting the original map in identity-plus-zero form, the linear coefficient of each minor bordering the identity is the corresponding kernel-to-quotient entry and must vanish. Thus we can realize rows one at a time and add. The same argument for \(Q\) in the second map supplies arbitrary rows in \(L_2\).
+
+If the dot product between \(L_1,L_2\) has rank \(p\), the first pairing on the kernels has rank at most \(np\) and at least \(k/2-b(2M_1+M_2)\). Hence \(p\ge b\). Stack \(b\) dual rows as \(S,T\) with \(ST^\top=I_b\). Lift \(PU=YS,\ QU'=0,\ QV=ZT\) linearly. With \(H=Q^\top X_0 P\), (3) becomes \(\langle Z,X_0 Y\rangle\). Thus \(s\ge\BR(b,b,b)\). Padding and blocking prove Theorem 1. \finish
+\newpage
+\heading{6. A single fixed relative tolerance}
+We give an independent statement without definability or limits of increasingly accurate circuits. Let \(T(x,y)\) be any real bilinear map, and \(\RRR(T)\) its exact real tensor rank. The program \(x\) is free. The data are \(y,z\). Fixed affine wiring and copying are free, and offsets and locally Lipschitz scalar gate functions may depend arbitrarily on \(x\). Use one fixed acyclic circuit, with gate arities \(k_i\). The free linear coefficients on data and intermediate values are independent of \(x\). Use any fixed norms.
+
+\hlabel{Theorem 2} Let a scalar or vector output \(g_x(y,z)\) vanish at \(z=T(x,y)\), and suppose locally near this graph
+\[
+                 \|g_x(y,z)\|\ge c_x\|z-T(x,y)\|,\qquad c_x>0 .
+\]
+It is enough that this holds near an open graph patch for each \(x\) in a positive-measure set of programs. Then
+\[
+      \boxed{\quad\RRR(T)\le\sum_i\left\lfloor (k_i+1)^2/4\right\rfloor .\quad}
+\]
+In particular binary gates cost two on the right. This includes estimating the scalar residual norm to any fixed relative error below one. Squared norms near zero do not satisfy the growth hypothesis.
+
+\sub{Proof by local linear equations}
+Choose \(x\) algebraically independent over the countable field generated by the wiring and tensor coefficients. On the graph parameterized by \(y\), choose a point where all signals are differentiable along the graph. Such points have full measure by Rademacher. Form the ambient vector space of variations of \(y,z\) and one independent scalar variable per gate output. Let \(L\) be the tangent space of the lifted graph including all these signals. Its projection to \(y\) is an isomorphism.
+
+For gate \(i\) project the ambient space to its \(k_i\) input variations and its output variation. Call this fixed map \(P_i\). Its coefficients use only the wiring. Impose
+\[
+        P_i v\in P_i L\quad\text{for every }i,\qquad
+                 \text{final readout variation}=0.               \tag{4}
+\]
+We claim the common solution space is exactly \(L\).
+
+The inclusion of \(L\) is immediate. Conversely displace the actual data by \(t(v_y,v_z)\). Inductively the true gate signals vary by \(t v_i+o(|t|)\). For gate \(i\), take a possibly gate-dependent tangent in \(L\) witnessing (4). Along its graph curve the tuple of gate inputs and the gate output have precisely the claimed linear terms. The true incoming signals agree to \(o(|t|)\) by the induction hypothesis. Local Lipschitz continuity gives the same agreement at the gate output.
+\newpage
+\heading{6.1. Exact rank from a residual estimate}
+The final output is \(o(|t|)\) by (4). The growth hypothesis implies \(v_z=T(x,v_y)\). Hence the displacement of the data stays on the graph, which is linear for fixed \(x\). Uniqueness of the derivatives of the actual signals there gives \(v\in L\). This proves the claim.
+
+For a space \(P_i L\) of dimension \(d_i\), choose \(d_i\) coordinate positions on which projection is bijective onto \(\R^{d_i}\). Its membership equations express the other \(k_i+1-d_i\) coordinates as linear combinations of these. They use \(d_i(k_i+1-d_i)\) scalar coefficients. In the system (4) a single such coefficient varies only one row by a fixed linear form.
+
+With \(v_y\) given, all remaining unknowns are uniquely determined. Keep a nonsingular square subsystem in those unknowns and write it as \(B w=C v_y\). As functions of the selected scalar coefficients, the matrices are affine and the output map is a fixed readout of \(B^{-1}C\). Varying one coefficient gives derivative
+\[
+                  B^{-1}\big(\dot C-\dot B B^{-1}C\big)
+\]
+of rank at most one because only one equation varies. This is an implicit linear system used for the proof. No claim about the cost of solving it is needed.
+
+The readout giving \(v_z\) is exactly \(T(x,\cdot)\). Differentiate its numerical coefficient identity by the field derivations \(\delta_H x=H\), fixing the wiring and tensor coefficients. For completeness, differentiate first on the rational function field in the independent coordinates. Adjoin the finitely many extra coefficients, assigning zero to a transcendence basis and extending to each algebraic generator \(a\) by \(-(\delta_H p)(a)/p'(a)\) for its minimal polynomial \(p\). Characteristic zero makes the denominator nonzero. The derivative is \(T(H,\cdot)\), and each scalar coefficient contributes at most one rank-one trilinear term. Maximizing \(d_i(k_i+1-d_i)\) gives the theorem. \finish
+
+\sub{A finite example of the scope}
+For \(T(X,Y)=XY\), approximating \(\|XY-Z\|_{\frob}\) on every input to \(99\%\) relative error requires at least \(\RRR(n,n,n)/2\) binary gates, even after preprocessing \(X\). The reverse order follows from a rank algorithm followed by a tree of two-input Euclidean norm gates. The latter are Lipschitz even at zero.
+
+The lower bound concerns deterministic simultaneous accuracy. A randomized sketch can estimate this norm for any fixed input with high probability. A seed that succeeds on a positive-measure set need not obey the growth condition on a whole neighborhood of a graph patch.
+\newpage
+\heading{7. Consequences and boundaries}
+\sub{One singular value}
+\hlabel{Corollary} A fixed circuit of binary locally Lipschitz gates estimating the \((r+1)\)-st largest singular value of an \(n\)-square real matrix on every input to relative error strictly below one, with a fixed error bound, requires at least \(\RRR(l,r,l)/2\) gates, where \(l=n-r\).
+
+Feed the circuit the matrix
+\[
+    M=\begin{pmatrix}I_r&Y\\ X&Z\end{pmatrix}
+     =\begin{pmatrix}I&0\\X&I\end{pmatrix}
+       \begin{pmatrix}I&0\\0&Z-XY\end{pmatrix}
+       \begin{pmatrix}I&Y\\0&I\end{pmatrix},
+       \qquad X\in\Mat_{l,r},\ Y\in\Mat_{r,l}.
+\]
+For \(\|Z-XY\|_{\op}<1\) the middle matrix has \((r+1)\)-st singular value \(\|Z-XY\|_{\op}\). The two outside matrices and their inverses are uniformly bounded on any bounded box of \(X,Y\). By the singular-value min--max principle the corresponding singular value of \(M\) is comparable up to fixed positive factors. The circuit therefore meets the conditions of Theorem 2, treating the entries of \(X\) as offsets. Continuity suffices at the zero residual even if relative accuracy is stated only for positive values. \finish
+
+Similarly, estimating \(\|AB\|_{\frob}\) to relative error below one on every pair of \(n\)-square matrices yields a reduction by placing \((X,-I)\) and \(\binom{Y}{Z}\) in padded square matrices for blocks of side \(\lfloor n/2\rfloor\). The same is true of a vector estimate of \(AB\) with error bounded by a fixed fraction less than one of \(\|AB\|_{\frob}\). A guarantee scaled by \(\|A\|_{\frob}\|B\|_{\frob}\) is different and is outside this argument.
+
+\sub{Relation to other work}
+X. Chen, \href{https://arxiv.org/abs/2611.34814}{\textit{Deterministic Verification and Computation of Real Matrix Products Have the Same Arithmetic Exponent}} (2026 preprint), gives a border-rank reduction for deterministic exact graph verification with arithmetic decision trees. Theorem 2 gives an exact-rank reduction for a quantitative residual test in a fixed Lipschitz circuit. It allows nonsmooth gates and free preprocessing of one operand. It requires linear growth away from the zero set and does not cover general decision trees.
+
+Theorem 1 uses a mixed-orientation restriction from our preceding analytic matrix functions draft. The two results do not settle general fixed absolute precision on well-conditioned inputs. Their priority and proofs require independent checking.
+\end{document}

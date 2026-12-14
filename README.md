@@ -2,6 +2,14 @@
 
 **AI-generated research draft for independent review · Low-rank approximation v0.1 · 13 December 2026**
 
+**Can relative-error low-rank approximation beat the matrix multiplication exponent?**
+
+Theorems B and E propose that returning factors has the real matrix multiplication exponent, even on invertible inputs, for a fixed Frobenius error factor greater than one and a target rank proportional to the matrix size and bounded away from full rank by a constant fraction. The result uses a randomised, finite definable real-arithmetic model. It does not establish the same lower bound for estimating the optimal error alone.
+
+**Full proof text** · [Low-rank.tex](Low-rank.tex) ([plain text](https://raw.githubusercontent.com/breadslightlystale/low-rank-approximation/main/Low-rank.tex)) · [Partial-approximation.tex](Partial-approximation.tex) ([plain text](https://raw.githubusercontent.com/breadslightlystale/low-rank-approximation/main/Partial-approximation.tex))
+
+[Versioned release](https://github.com/breadslightlystale/low-rank-approximation/releases/tag/v0.1) · [Citation](CITATION.cff) · [Research index](https://github.com/breadslightlystale)
+
 [Paper · 16 pages](Low-rank.pdf) · [One-page summary](Low-rank-summary.pdf) · [Companion · 7 pages](Partial-approximation.pdf) · [LaTeX and BibTeX](Low-rank-source.zip) · [Reproducible checks](Low-rank-supplement.zip)
 
 [Referee brief](Low-rank-referee.md) · [Internal review](Low-rank-review.md) · [References](CITATIONS.md) · [Release notes](RELEASE-v0.1.md)
@@ -57,3 +65,5 @@ Please report proof objections, prior results and reproducibility issues through
 ## Reuse
 
 Original materials are dedicated under [CC0 1.0 Universal](LICENSE) to the extent permitted by law. Third-party materials and dependencies retain their own terms.
+
+The linked TeX files are exact copies of the paper sources in the published archives. For a local build, use the complete source ZIP for the relevant paper. The checksums on this branch include the added files. For the original release, use the manifest at its tag.
